@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>[AIGC] 读 Claude Code 团队的 code review：AI 说改好了，我说没卵用 · 楚不得</title>
+  
+  <meta name="description" content="最近读了 Claude Code 团队写的《How the Claude Code team does code review》。他们说自己 90% 的代码是 Claude 写的，所以 review ">
+  
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#100a18">
+
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="楚不得">
+<meta property="og:title" content="[AIGC] 读 Claude Code 团队的 code review：AI 说改好了，我说没卵用 · 楚不得">
+<meta property="og:description" content="最近读了 Claude Code 团队写的《How the Claude Code team does code review》。他们说自己 90% 的代码是 Claude 写的，所以 review ">
+<meta property="og:url" content="https://kaii.fun/2026/12/24/Daily_Posts/ai-code-review-and-me/">
+<meta property="og:image" content="https://kaii.fun/images/share-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="[AIGC] 读 Claude Code 团队的 code review：AI 说改好了，我说没卵用 · 楚不得">
+<meta name="twitter:description" content="最近读了 Claude Code 团队写的《How the Claude Code team does code review》。他们说自己 90% 的代码是 Claude 写的，所以 review ">
+<meta name="twitter:image" content="https://kaii.fun/images/share-cover.png">
+
+<meta name="generator" content="Hexo 4.2.1"></head>
+<body>
+  
+  <img class="share-cover" src="https://kaii.fun/images/covers/daily-posts-ai-code-review-and-me-bbdf70813f.png" alt="" width="1200" height="630" aria-hidden="true">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/">
+        <img src="/images/logo.svg" alt="" class="brand-logo" width="26" height="26">
+        
+        <span class="brand-mark"><span class="bm-a">楚</span><span class="bm-b">不得</span></span>
+        <span class="brand-sub">Genius Kaii</span>
+      </a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        <a href="/games/">游戏</a>
+        <a href="/archives/">归档</a>
+        <a href="/categories/">分类</a>
+        <a href="/about/">关于</a>
+      </nav>
+      <div class="search">
+        <input type="search" id="q" class="search-in" placeholder="搜文章…" autocomplete="off" aria-label="搜索文章">
+        <button type="button" class="search-clear" id="qClear" aria-label="清空" hidden>×</button>
+      </div>
+    </div>
+    <div class="search-panel" id="qPanel" hidden>
+      <div class="search-state" id="qState"></div>
+      <ul class="search-list" id="qList"></ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="post">
+  <header class="post-head">
+    <h1 class="post-title">读 Claude Code 团队的 code review：AI 说改好了，我说没卵用</h1>
+    <div class="post-meta">
+      <time datetime="2026-12-24T01:50:00.000Z">2026-12-24</time>
+            
+        <span class="meta-sep">·</span>
+        
+          <a href="/categories/Kaii-%E8%B0%88%E8%BD%AF%E4%BB%B6/" class="meta-cat">Kaii 谈软件</a>
+        
+      
+      
+      
+        <span class="meta-sep">·</span>
+        <span class="list-badge list-badge-aigc">AIGC</span>
+      
+    </div>
+  </header>
+
+  <div class="post-body">
+    <p>最近读了 Claude Code 团队写的<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">《How the Claude Code team does code review》</a>。他们说自己 90% 的代码是 Claude 写的，所以 review 的重点从「有没有人读过代码」变成了「这个改动可能出什么问题、该由哪一层检查去抓」。6 月到 9 月，他们合并的 PR 翻了一倍多，回滚的比例反而降了四成。</p>
+<p>看完想起这段时间和 AI 一起做的几个网页小游戏。我们没他们的规模，但踩的坑几乎一模一样。</p>
+<a id="more"></a>
+
+<h3 id="说「做完了」不算，得有东西能跑"><a href="#说「做完了」不算，得有东西能跑" class="headerlink" title="说「做完了」不算，得有东西能跑"></a>说「做完了」不算，得有东西能跑</h3><p>文章里说，最好的做法是给 Claude 一个能跑的东西——测试、构建、或者一张截图——让它把输出拿出来，而不是说一句「我完成了」。</p>
+<p>做 EVA 那个文字冒险的时候，我最早抱怨的是「选项跟下一场景的对话没有联系，不管我选什么，下一场景都是固定的」。AI 去数了一遍：255 个有选项的场景里，196 个（77%）是不同选项通到同一个下一幕。改完之后它写了个检查脚本，硬规则就一条：同一个场景的选项不许指向同一个去处，否则直接报错。后来每次改剧本，它都先过一遍这个脚本。</p>
+<p>花园叠叠乐那边，「第二关要难到别笑你来也过不了」这种要求，肉眼是没法验收的。AI 写了个模拟器，按普通玩家的策略跑几千局，数通关率。第一次跑出来所有关卡都是 0%，一查，不是难度的问题，是 bug：有一关生成了 62 张牌，不能被 3 整除，最后必然剩两张配不成三张——那根本不是难，是赢不了。修成自动补到 3 的倍数之后，才有能拿来调的数字。最后三关的通关率是 100%、22.6%、10.8%。</p>
+<h3 id="人该管的，AI-管不了"><a href="#人该管的，AI-管不了" class="headerlink" title="人该管的，AI 管不了"></a>人该管的，AI 管不了</h3><p>文章把人的位置写得很直白：要不要做这件事、方向、品味、范围；高风险的代码、架构；还有读证据和担责任。</p>
+<p>这段时间，AI 能很快把一个游戏从零写到能玩，但下面这些决定都是我做的：</p>
+<ul>
+<li>「全部做完吧」之后又说「先改前 4 集」</li>
+<li>「我不想从 TV 第一集开始经历了，从明日香登场之前开始」</li>
+<li>「剧情要围绕真嗣、绫波丽、明日香和游戏主角这四个人的冲突来推进」</li>
+<li>「结尾太草率了，按每个人的羁绊强度写出不同的结局，再给一张能分享的总结图」</li>
+<li>「候选格只有 4 个，三消就要占 3 个，只剩一个备用格，玩得很憋屈，备用格要有 6 个」</li>
+</ul>
+<p>最后那条最典型。我把通关率调到 22.6%，数字上已经是「难到大部分人过不去」了。但 4 个格子会让人玩得憋屈，这个 AI 看不出来——它能算概率，算不出憋屈。</p>
+<h3 id="检查全过了，不等于事情做成了"><a href="#检查全过了，不等于事情做成了" class="headerlink" title="检查全过了，不等于事情做成了"></a>检查全过了，不等于事情做成了</h3><p>文章里有句话我停下来看了很久：「『人有没有读过代码』是个不精确的替代指标」。真正该问的是「这个改动可能出什么问题，该由哪一层检查去抓」。</p>
+<p>给博客做分享卡片那次，教训就在这里。我让 AI 折腾了好几轮：每篇文章生成封面图，把页面 description 换成文章摘要，还把第一张 <code>&lt;img&gt;</code> 做成绝对 https 的封面图。它用微信的 UA 抓了一遍页面，第一个图片、标题、摘要全对，说这次好了。我试完回它：「没卵用，还是裸链接。」</p>
+<p>它接着说页面内点右上角分享就会出卡片；我又换了 https 发，还是裸 url。最后我告诉它：那个绿色文字气泡，就是我在博客页面里用微信「分享给朋友」发出去的结果。</p>
+<p>三轮之后才查清楚：微信里自定义分享卡片必须接 JS-SDK，个人未认证的订阅号根本没有这个权限。前面那些 meta、封面图，对微信分享一点用都没有（在别的平台倒是有用）。</p>
+<p>这就是「检查通过」和「事情做成」之间的距离。它检查的是 HTML 里有什么，微信看的是另一套规则。检查没对准真正会出问题的那一层，就是自说自话。</p>
+<p>还有个小的：游戏成绩图上那个二维码，第一版是 AI 自己手写的一个点阵，扫不出来；后来才换成用二维码库生成。没人扫过的二维码，不能算二维码。</p>
+<h3 id="同一个问题到第三次，就该停下来"><a href="#同一个问题到第三次，就该停下来" class="headerlink" title="同一个问题到第三次，就该停下来"></a>同一个问题到第三次，就该停下来</h3><p>文章说 review 必须收敛。有个 CLI 的 PR 一晚上来回改了五十多轮，作者才叫停。他们后来定了规矩：三轮之后 reviewer 要请作者停下来，重新想想思路。他们还去 git blame 了一下，发现反复被揪出来的问题里，有 59% 是评审第一轮之前就已经在那儿的代码。</p>
+<p>分享卡片那三轮很像。每一轮我都在「再改一点」——换个标签、换种说法——直到第三轮才回去质疑前提：这事儿在个人订阅号上到底能不能做。答案是做不了。</p>
+<p>节奏也是这样。我嫌「选什么都一样」，AI 就朝「每个选项都要有独出一份的续文」的方向狂奔，结果一局 38 屏、平均每屏 75 字、46% 的节点都带着选项；我又说「选项太多，剧情太少，玩到第 5 集就不想点下去了」。来回摆了两次，才落到中间：每屏 146 字，很多段落连读四五屏才需要做一次决定。</p>
+<h3 id="人剩下来干什么"><a href="#人剩下来干什么" class="headerlink" title="人剩下来干什么"></a>人剩下来干什么</h3><p>文章最后说，人还是要留在环里，读证据，为结果负责。他们的规矩叫「You land it, you own it」——谁把改动合进去，谁负责。</p>
+<p>这段时间我干的就是那个「人」：玩一遍，觉得哪里不对，告诉它哪里不对，再决定这个游戏该是什么样子。AI 能把细节填得很满，但它不知道「玩到第 5 集不想点下去了」是什么感受，那是我的感受。</p>
+<p>所以我不太担心「AI 写的代码没人读」。我更操心的是两件事：想清楚自己要的到底是什么；把「哪里不对」说到能变成一个检查。</p>
+
+  </div>
+
+    
+  
+
+
+  
+    <nav class="post-pager">
+      
+      
+        <a href="/2026/11/30/Daily_Posts/thought-on-AI/" class="pager-item pager-next">
+          <span class="pager-k">下一篇 →</span>
+          <span class="pager-t">向 AI 发起进攻 [续]</span>
+        </a>
+      
+    </nav>
+  
+
+  
+</article>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-line">
+      <span class="foot-dot"></span>
+      <span>楚不得 · Genius Kaii</span>
+      <a href="/hidden/" class="foot-room" title="受保护的入口">✦</a>
+    </div>
+    <div class="beian">
+      <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备19045992号</a>
+      <span class="beian-sep">·</span>
+      <a href="https://beian.mps.gov.cn/portal/registerSystemInfo?recordcode=31011802004234" target="_blank" rel="noopener" class="beian-gongan">
+        <img src="/images/gong_an.png" alt="" class="beian-icon">沪公网安备 31011802004234号
+      </a>
+    </div>
+  </footer>
+
+  <script src="/js/search.js" defer></script>
+</body>
+</html>
