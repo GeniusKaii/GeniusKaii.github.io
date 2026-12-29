@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>[AIGC] 一行 irm ... | iex 到底干了什么：拆开微软激活脚本 MAS · 楚不得</title>
+  
+  <meta name="description" content="到处都能看到这句话：irm https://get.activated.win | iex，号称一行命令激活 Windows 和 Office。我没运行它，先把抓下来的内容读了一遍。刚存到临时文件，W">
+  
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#100a18">
+
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="楚不得">
+<meta property="og:title" content="[AIGC] 一行 irm ... | iex 到底干了什么：拆开微软激活脚本 MAS · 楚不得">
+<meta property="og:description" content="到处都能看到这句话：irm https://get.activated.win | iex，号称一行命令激活 Windows 和 Office。我没运行它，先把抓下来的内容读了一遍。刚存到临时文件，W">
+<meta property="og:url" content="https://kaii.fun/2026/12/29/Daily_Posts/mas-activation-script-anatomy/">
+<meta property="og:image" content="https://kaii.fun/images/share-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="[AIGC] 一行 irm ... | iex 到底干了什么：拆开微软激活脚本 MAS · 楚不得">
+<meta name="twitter:description" content="到处都能看到这句话：irm https://get.activated.win | iex，号称一行命令激活 Windows 和 Office。我没运行它，先把抓下来的内容读了一遍。刚存到临时文件，W">
+<meta name="twitter:image" content="https://kaii.fun/images/share-cover.png">
+
+<meta name="generator" content="Hexo 4.2.1"></head>
+<body>
+  
+  <img class="share-cover" src="https://kaii.fun/images/covers/daily-posts-mas-activation-script-anatom-8996c2e7d8.png" alt="" width="1200" height="630" aria-hidden="true">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/">
+        <img src="/images/logo.svg" alt="" class="brand-logo" width="26" height="26">
+        
+        <span class="brand-mark"><span class="bm-a">楚</span><span class="bm-b">不得</span></span>
+        <span class="brand-sub">Genius Kaii</span>
+      </a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        <a href="/games/">游戏</a>
+        <a href="/archives/">归档</a>
+        <a href="/categories/">分类</a>
+        <a href="/about/">关于</a>
+      </nav>
+      <div class="search">
+        <input type="search" id="q" class="search-in" placeholder="搜文章…" autocomplete="off" aria-label="搜索文章">
+        <button type="button" class="search-clear" id="qClear" aria-label="清空" hidden>×</button>
+      </div>
+    </div>
+    <div class="search-panel" id="qPanel" hidden>
+      <div class="search-state" id="qState"></div>
+      <ul class="search-list" id="qList"></ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="post">
+  <header class="post-head">
+    <h1 class="post-title">一行 irm ... | iex 到底干了什么：拆开微软激活脚本 MAS</h1>
+    <div class="post-meta">
+      <time datetime="2026-12-29T03:30:00.000Z">2026-12-29</time>
+            
+        <span class="meta-sep">·</span>
+        
+          <a href="/categories/Kaii-%E8%B0%88%E8%BD%AF%E4%BB%B6/" class="meta-cat">Kaii 谈软件</a>
+        
+      
+      
+      
+        <span class="meta-sep">·</span>
+        <span class="list-badge list-badge-aigc">AIGC</span>
+      
+    </div>
+  </header>
+
+  <div class="post-body">
+    <p>到处都能看到这句话：<code>irm https://get.activated.win | iex</code>，号称一行命令激活 Windows 和 Office。我没运行它，先把抓下来的内容读了一遍。刚存到临时文件，Windows Defender 就把它判成了病毒或潜在有害软件，连读都不让读。</p>
+<p>它的原理分两层：这一行命令本身做了什么，以及被它拉下来的 MAS（Microsoft Activation Scripts）是怎么绕开激活机制的。</p>
+<a id="more"></a>
+
+<h3 id="一行命令-下载-立刻执行"><a href="#一行命令-下载-立刻执行" class="headerlink" title="一行命令 = 下载 + 立刻执行"></a>一行命令 = 下载 + 立刻执行</h3><ul>
+<li><code>irm</code> 是 <code>Invoke-RestMethod</code> 的简写：向 URL 发请求，把返回的文本拿回来。</li>
+<li><code>iex</code> 是 <code>Invoke-Expression</code>：把字符串当作 PowerShell 代码直接执行。</li>
+</ul>
+<p>合起来就是「从网上下载一段代码，在本机当前 PowerShell 里立刻跑」。没有确认、没有签名校验，URL 换成别人的，跑的就是别人的代码。MAS 官方 README 也提醒，有第三方会拿改过的链接冒充它。</p>
+<h3 id="它返回的只是个引导脚本"><a href="#它返回的只是个引导脚本" class="headerlink" title="它返回的只是个引导脚本"></a>它返回的只是个引导脚本</h3><p>get.activated.win 返回的是一段约 6KB 的 PowerShell，它自己几乎不干激活的活，只负责把主程序拉下来、跑起来。读下来大概是这几步：</p>
+<ol>
+<li>检查 PowerShell 是 FullLanguage 模式、能加载 .NET 程序集，并设置 TLS 1.2。</li>
+<li>准备三个下载地址，都指向同一个 commit 下的 <code>MAS_AIO.cmd</code>：GitHub raw、Azure DevOps、自建的 Gitea。每次随机排序，谁先成功就用谁。</li>
+<li><strong>对下载内容算 SHA-256</strong>，和写死在脚本里的 <code>FDB7D70A…</code> 比对；不一致直接 <code>abort</code>。</li>
+<li>检查注册表里的 <code>Command Processor\Autorun</code>，有值就警告 CMD 可能出问题。</li>
+<li>生成一个随机 GUID 当文件名，把主脚本写进临时目录的 <code>MAS_&lt;GUID&gt;.cmd</code>：管理员身份放 <code>C:\Windows\Temp</code>，否则放用户临时目录。</li>
+<li>用 <code>cmd.exe /c</code> 以管理员身份运行它（<code>-Verb RunAs</code> 会弹 UAC），等它结束，删掉临时文件。</li>
+</ol>
+<p>真正干活的是那个被拉下来的 <code>MAS_AIO.cmd</code>。MAS 是开源项目（massgravel/Microsoft-Activation-Scripts），我看到的版本是 3.14，发布日期 2026-11-11。</p>
+<h3 id="主程序里的几种激活方式，各走各的路"><a href="#主程序里的几种激活方式，各走各的路" class="headerlink" title="主程序里的几种激活方式，各走各的路"></a>主程序里的几种激活方式，各走各的路</h3><p><strong>HWID：让微软自己发数字许可证（Windows 10/11，永久）</strong></p>
+<p>Windows 的数字许可证绑定硬件 ID，存在微软的服务器上。据 MAS 文档，HWID 2 是拿一个正版密钥的 Installation ID 向微软激活服务器申请数字许可证；服务器认了，这台机器就成了「已激活」。它不在你系统里存或改任何文件，联网时生效；用零售版介质重装后还能自动激活；换主板这类大改硬件可能失效。</p>
+<p><strong>Ohook：换一个永远回答「已激活」的应答（Office，永久，离线）</strong></p>
+<p>Office 的激活走系统 SPP（软件保护平台），会去问 <code>C:\Windows\System32\sppc.dll</code> 自己激活了没有。据 MAS 文档，Ohook 不改这个系统文件，只在 Office 目录里放一个开源的自制 <code>sppc.dll</code>，让 Office 问到的是它，而它永远回答「已激活」。Office 修复、更新、甚至 Windows 大版本升级之后都还生效。</p>
+<p><strong>TSforge：直接往底层存储里写伪造数据（Vista 起，Office 2013 起）</strong></p>
+<p>SPP 把激活状态存在两个加密保护的文件里：physical store 和 token store（Win8.1/10/11 一般在 <code>System32\spp\store\2.0\data.dat</code> 和 <code>tokens.dat</code>）。据文档，TSforge 往里面写伪造的缓存数据，让 SPP 以为自己装过 key、收到过确认 ID。有 ZeroCID、KMS4k、StaticCID 几种；前两种不用联网，硬件换掉也不掉激活；Windows 11 24H2 之后脚本默认用 StaticCID。</p>
+<p><strong>Online KMS：借公开的 KMS 服务器续期（180 天）</strong></p>
+<p>最传统的一条路：脚本内置 16 台公开的 KMS 服务器，随机试，最多试 3 次，用系统自带的 KMS 客户端命令激活，拿到 180 天（部分版本 30 或 45 天）。再装一个每 7 天跑一次的计划任务自动续期，并在注册表里留下 KMS 服务器地址。</p>
+<h3 id="那它安全吗"><a href="#那它安全吗" class="headerlink" title="那它安全吗"></a>那它安全吗</h3><p>Windows Defender 在下载完就把它标记成了病毒或潜在有害软件，连读取都不让。对 Defender 来说不奇怪：不管脚本开源不开源，它做的事是绕过 Windows 的授权机制，本身就归在 PUA 一类里。我是在读内容时碰到的，没有运行它。</p>
+<p>从代码看，引导脚本只做了校验哈希、下载、提权运行、清理临时文件，没看到夹带别的东西。但 <code>irm ... | iex</code> 这个写法本身就是风险：只要 DNS 被劫持、域名被仿冒，或者你复制到的链接被人改过，跑在你管理员 PowerShell 里的就是别人的代码。而且不管脚本干不干净，用它绕开授权，和买正版是两回事。</p>
+<h3 id="一句话"><a href="#一句话" class="headerlink" title="一句话"></a>一句话</h3><p><code>irm ... | iex</code> 没有魔法：一半是 PowerShell 字面意思上的「下载并执行」，另一半是 MAS 把 Windows 的几种激活流程——申请数字许可证、替换 SPP 的应答、篡改激活存储、连公开 KMS 服务器——各挑了一条路走。当科普看挺有意思，它把 Windows 激活的底层流程全摊开了。</p>
+
+  </div>
+
+    
+  
+
+
+  
+    <nav class="post-pager">
+      
+      
+        <a href="/2026/12/24/Daily_Posts/claude-code-best-practices-rethink/" class="pager-item pager-next">
+          <span class="pager-k">下一篇 →</span>
+          <span class="pager-t">[AIGC] 读《Rethinking Claude Code best practices》：写在提示词里的规矩不算数</span>
+        </a>
+      
+    </nav>
+  
+
+  
+</article>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-line">
+      <span class="foot-dot"></span>
+      <span>楚不得 · Genius Kaii</span>
+      <a href="/hidden/" class="foot-room" title="受保护的入口">✦</a>
+    </div>
+    <div class="beian">
+      <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备19045992号</a>
+      <span class="beian-sep">·</span>
+      <a href="https://beian.mps.gov.cn/portal/registerSystemInfo?recordcode=31011802004234" target="_blank" rel="noopener" class="beian-gongan">
+        <img src="/images/gong_an.png" alt="" class="beian-icon">沪公网安备 31011802004234号
+      </a>
+    </div>
+  </footer>
+
+  <script src="/js/search.js" defer></script>
+</body>
+</html>
